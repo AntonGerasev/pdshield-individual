@@ -57,6 +57,8 @@
     <div class="row">
       <button id="btn-detect" class="primary">Найти данные</button>
       <button id="btn-sample" class="ghost">Показать на примере</button>
+      <button id="btn-upload" class="ghost">Загрузить Word (.docx)</button>
+      <input type="file" id="docx-file" accept=".docx" hidden>
     </div>
     <p class="error" id="err1" role="alert" hidden></p>
   </section>
@@ -152,7 +154,7 @@
     </div>
   </form>
 </dialog>
-
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

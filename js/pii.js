@@ -7,9 +7,9 @@ export const TYPES = {
   PASSPORT: { label: 'ПАСПОРТ', title: 'Паспорт РФ' },
   SNILS:    { label: 'СНИЛС',   title: 'СНИЛС' },
   INN:      { label: 'ИНН',     title: 'ИНН' },
-  // Только ручное добавление: автоматически не ищутся
-  NAME:     { label: 'ФИО',     title: 'ФИО', manualOnly: true },
-  OTHER:    { label: 'ДАННЫЕ',  title: 'Другое', manualOnly: true },
+ // ФИО определяется автоматически, остальные данные — вручную
+NAME:     { label: 'ФИО',     title: 'ФИО' },
+OTHER:    { label: 'ДАННЫЕ',  title: 'Другое', manualOnly: true },
 };
 
 // Порядок в списке ручного добавления: сначала то, что автоматически не находится
@@ -90,8 +90,39 @@ function* matches(re, text) {
   }
 }
 
+// Автоматическое распознавание ФИО
+export function detectNames(text) {
+  const results = [];
+
+  const patterns = [
+    // Фамилия, имя и отчество
+    /(?<![А-Яа-яЁё-])[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]*(?:ович|евич|ич|овна|евна|ична|инична)(?![А-Яа-яЁё-])/g,
+
+    // Фамилия и инициалы
+    /(?<![А-Яа-яЁё-])[А-ЯЁ][а-яё-]+\s+[А-ЯЁ]\.\s*[А-ЯЁ]\./g,
+
+    // Имя и фамилия или фамилия и имя
+    /(?<![А-Яа-яЁё-])[А-ЯЁ][а-яё-]+\s+[А-ЯЁ][а-яё-]*(?:ов|ова|ев|ева|ин|ина|ский|ская|цкий|цкая)(?![А-Яа-яЁё-])/g,
+
+    /(?<![А-Яа-яЁё-])[А-ЯЁ][а-яё-]*(?:ов|ова|ев|ева|ин|ина|ский|ская|цкий|цкая)\s+[А-ЯЁ][а-яё-]+(?![А-Яа-яЁё-])/g
+  ];
+  for (const pattern of patterns) {
+    for (const match of text.matchAll(pattern)) {
+      results.push({
+        type: 'NAME',
+        start: match.index,
+        end: match.index + match[0].length,
+        value: match[0],
+        score: 85,
+        note: 'ФИО найдено автоматически — проверьте'
+      });
+    }
+  }
+
+  return results;
+}
 function candidates(text) {
-  const out = [];
+  const out = detectNames(text);
   const add = (type, m, score, note = '') =>
     out.push({ type, start: m.index, end: m.index + m[0].length, value: m[0], score, note });
 

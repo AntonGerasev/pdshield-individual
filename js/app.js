@@ -491,6 +491,45 @@ async function init() {
 
   $('source').addEventListener('input', () => { $('source').removeAttribute('aria-invalid'); showError('err1', ''); });
   $('btn-detect').addEventListener('click', runDetect);
+  // Загрузка документа Word
+$('btn-upload').addEventListener('click', () => {
+  $('docx-file').click();
+});
+
+$('docx-file').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+
+    const result = await mammoth.extractRawText({
+      arrayBuffer: arrayBuffer
+    });
+
+    if (!result.value.trim()) {
+      alert('Документ не содержит текста.');
+      return;
+    }
+
+    if (result.value.length > MAX_LEN) {
+      alert('Документ слишком большой.');
+      return;
+    }
+
+    $('source').value = result.value;
+    $('source').dispatchEvent(new Event('input'));
+
+    toast('Документ Word успешно загружен');
+
+  } catch (error) {
+    console.error(error);
+    alert('Не удалось прочитать документ Word.');
+  } finally {
+    event.target.value = '';
+  }
+});
   $('btn-sample').addEventListener('click', () => {
     $('source').value = SAMPLE;
     $('is-test').checked = true;
